@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="robots" content="noindex,nofollow" />
+<title>跳转协议探测 · 旺商聊</title>
+<style>
+  :root{--primary:#4f7cff;--green:#35d49a;--gold:#ffc857;--danger:#ff5c7a;--smooth:cubic-bezier(.2,.8,.2,1)}
+  [data-theme="dark"]{
+    --bg:#151a24;--text:#d7dff0;--strong:#eef2fb;--muted:#7f8aa3;
+    --card:rgba(255,255,255,.04);--border:rgba(255,255,255,.08);
+    --input:rgba(255,255,255,.05);--gold-bg:rgba(255,200,87,.10);--gold-line:rgba(255,200,87,.3);
+  }
+  [data-theme="light"]{
+    --bg:#eef1f7;--text:#2c3446;--strong:#101728;--muted:#616c83;
+    --card:rgba(255,255,255,.8);--border:rgba(20,32,64,.08);
+    --input:rgba(20,32,64,.04);--gold-bg:rgba(255,180,40,.12);--gold-line:rgba(220,150,20,.32);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+    transition:background-color .3s,color .3s}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(560px 280px at 30% 0%,rgba(255,200,87,.10),transparent 70%)}
+  .wrap{max-width:430px;margin:0 auto;padding:16px 14px 130px;position:relative}
+
+  .top{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+  .logo{width:34px;height:34px;border-radius:9px;flex:none;background:linear-gradient(135deg,#ffd77a,#e8a52c);
+    color:#3a2a06;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .top b{display:block;font-size:13.5px;color:var(--strong);line-height:1.25}
+  .top span{font-size:10px;color:var(--muted)}
+  .tbtn{margin-left:auto;border:1px solid var(--border);background:var(--input);color:var(--muted);
+    font-size:11px;padding:6px 10px;border-radius:8px;cursor:pointer;font-family:inherit}
+
+  .notice{background:var(--gold-bg);border:1px solid var(--gold-line);border-radius:12px;
+    padding:11px 13px;font-size:11px;line-height:1.8;color:var(--text);margin-bottom:13px}
+  .notice b{color:var(--strong)}
+
+  .uidbox{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px 12px;margin-bottom:13px}
+  .uidbox label{display:block;font-size:10.5px;color:var(--muted);margin-bottom:6px}
+  .uidrow{display:flex;gap:7px}
+  .uidrow input{
+    flex:1;min-width:0;background:var(--input);border:1px solid var(--border);border-radius:9px;
+    color:var(--text);font-family:ui-monospace,Menlo,monospace;font-size:13px;padding:9px 11px;outline:none;
+    letter-spacing:.04em;
+  }
+  .uidrow input:focus{border-color:rgba(79,124,255,.5)}
+  .pre{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+  .pre button{
+    border:1px solid var(--border);background:var(--input);color:var(--muted);
+    font-size:10px;padding:4px 9px;border-radius:7px;cursor:pointer;font-family:inherit;
+  }
+  .pre button:active{background:var(--gold-bg);color:var(--text)}
+
+  .list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .item{
+    display:flex;align-items:center;gap:10px;padding:12px 12px;
+    background:var(--card);border:1px solid var(--border);border-radius:12px;
+  }
+  .item.tried{border-color:rgba(79,124,255,.35)}
+  .item.ok{border-color:rgba(53,212,154,.5);background:rgba(53,212,154,.06)}
+  .item.no{opacity:.62}
+  .idx{width:22px;height:22px;border-radius:7px;flex:none;background:var(--input);color:var(--muted);
+    font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .item.ok .idx{background:var(--green);color:#0b2e20}
+  .sch{flex:1;min-width:0}
+  .sch b{display:block;font-size:11px;color:var(--strong);font-family:ui-monospace,Menlo,monospace;
+    word-break:break-all;line-height:1.5}
+  .sch span{display:block;font-size:9.5px;color:var(--muted);margin-top:1px}
+  .run{
+    flex:none;border:none;cursor:pointer;font-family:inherit;font-size:11px;font-weight:700;
+    padding:7px 12px;border-radius:8px;background:var(--input);color:var(--text);border:1px solid var(--border);
+  }
+  .run:active{transform:scale(.96)}
+
+  /* 结果询问 */
+  .ask{
+    position:fixed;left:10px;right:10px;bottom:14px;max-width:410px;margin:0 auto;
+    background:var(--strong);color:var(--bg);border-radius:14px;padding:13px 14px;
+    box-shadow:0 14px 40px rgba(0,0,0,.4);z-index:100;
+    transform:translateY(140%);transition:transform .3s var(--smooth);
+  }
+  .ask.on{transform:translateY(0)}
+  .ask b{display:block;font-size:12.5px;margin-bottom:3px}
+  .ask p{margin:0 0 10px;font-size:10.5px;opacity:.75;line-height:1.6;font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+  .askrow{display:flex;gap:7px}
+  .askrow button{flex:1;border:none;cursor:pointer;font-family:inherit;font-size:11.5px;font-weight:700;
+    padding:9px;border-radius:8px}
+  .y{background:var(--green);color:#06251a}
+  .n{background:rgba(128,128,128,.28);color:inherit}
+  .x{background:transparent;color:inherit;flex:0 0 40px;opacity:.6;font-weight:400}
+
+  .bar{display:flex;gap:8px;margin-top:4px}
+  .bar button{flex:1;border:1px solid var(--border);background:var(--card);color:var(--text);
+    font-family:inherit;font-size:11.5px;padding:11px;border-radius:10px;cursor:pointer}
+  .bar .p{background:var(--primary);border-color:transparent;color:#fff;font-weight:700}
+
+  .tip{font-size:10px;color:var(--muted);line-height:1.85;margin-top:14px}
+  .tip b{color:var(--text)}
+
+  .toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,14px);background:rgba(20,26,40,.95);
+    color:#fff;font-size:12px;padding:9px 16px;border-radius:20px;opacity:0;pointer-events:none;
+    transition:.26s var(--smooth);z-index:120;white-space:nowrap}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="logo">探</div>
+    <div>
+      <b>跳转协议探测</b>
+      <span>旺商聊 3.7.3 · 找出能打开会话的写法</span>
+    </div>
+    <button class="tbtn" onclick="toggleTheme()">深/浅</button>
+  </div>
+
+  <div class="notice">
+    上次用 <b>opt?uid</b> 跳过去，App 打开的是「关于」页，还提示<b>该账号已注销</b>。<br>
+    说明 App 收到了链接，但没认这个参数。下面 7 种写法挨个点一遍，哪一行能跳出会话窗口，就记哪一行。
+  </div>
+
+  <div class="uidbox">
+    <label>目标 UID（要打开谁的会话）</label>
+    <div class="uidrow">
+      <input id="uid" value="373494538" inputmode="numeric" oninput="refresh()" />
+    </div>
+    <div class="pre">
+      <button onclick="setUid('373494538')">我的号 373494538</button>
+      <button onclick="setUid('1528077')">同行 1528077</button>
+    </div>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <div class="bar">
+    <button onclick="resetAll()">全部重测</button>
+    <button class="p" onclick="copyResult()">复制结果发我</button>
+  </div>
+
+  <div class="tip">
+    <b>怎么判断成功：</b>点完按钮如果 App 直接进到聊天窗口（顶部显示对方昵称、底部有输入框），就是这一行对。<br>
+    <b>如果跳到「关于」页、通讯录、或者只弹一句提示</b>，就是没对，回来点「没成功」继续下一行。<br>
+    每次都从浏览器点，别在 App 内部点。
+  </div>
+</div>
+
+<div class="ask" id="ask">
+  <b>刚才这一行，App 跳到哪了？</b>
+  <p id="askUrl">—</p>
+  <div class="askrow">
+    <button class="y" onclick="mark('ok')">进了聊天窗口</button>
+    <button class="n" onclick="mark('no')">没对 / 报错</button>
+    <button class="x" onclick="hideAsk()">×</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* 候选协议：路径名不同、参数名不同，逐个试 */
+var SCHEMES = [
+  { id:'opt',      path:'opt',      query:'?uid=',            note:'同行页面用的就是这个' },
+  { id:'chat',     path:'chat',     query:'?uid=',            note:'聊天路由最常见写法' },
+  { id:'user',     path:'user',     query:'?uid=',            note:'按用户维度打开' },
+  { id:'profile',  path:'profile',  query:'?uid=',            note:'打开个人资料页' },
+  { id:'open',     path:'open',     query:'?uid=',            note:'通用唤起' },
+  { id:'optType',  path:'opt',      query:'?uid=', extra:'&type=chat', note:'opt 加类型参数' },
+  { id:'msg',      path:'message',  query:'?uid=',            note:'消息页定向' }
+];
+
+var RESULT = {};   /* id -> 'ok' | 'no' */
+var PENDING = null;
+
+function build(s){
+  return 'wangwang://' + s.path + s.query + document.getElementById('uid').value.trim() + (s.extra || '');
+}
+
+function render(){
+  var box = document.getElementById('list');
+  box.innerHTML = SCHEMES.map(function(s, i){
+    var r = RESULT[s.id];
+    var cls = r === 'ok' ? 'item ok' : r === 'no' ? 'item no tried' : 'item';
+    return '<div class="' + cls + '">' +
+      '<span class="idx">' + (r === 'ok' ? '✓' : (i + 1)) + '</span>' +
+      '<div class="sch"><b>' + esc(build(s)) + '</b><span>' + s.note + '</span></div>' +
+      '<button class="run" onclick="run(\'' + s.id + '\')">测试</button>' +
+    '</div>';
+  }).join('');
+}
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function refresh(){ render(); }
+
+function setUid(v){
+  document.getElementById('uid').value = v;
+  render();
+}
+
+function run(id){
+  var s = SCHEMES.filter(function(x){ return x.id === id; })[0];
+  var url = build(s);
+  PENDING = id;
+
+  document.getElementById('askUrl').textContent = url;
+  document.getElementById('ask').classList.add('on');
+
+  /* 直接在同一页跳，iOS 才认用户手势 */
+  try { location.href = url; } catch (e) {}
+}
+
+function mark(v){
+  if (PENDING){ RESULT[PENDING] = v; }
+  PENDING = null;
+  hideAsk();
+  render();
+  if (v === 'ok') toast('记下了，这一行能用');
+}
+
+function hideAsk(){
+  document.getElementById('ask').classList.remove('on');
+  PENDING = null;
+}
+
+function resetAll(){
+  RESULT = {};
+  render();
+  toast('已清空');
+}
+
+function copyResult(){
+  var lines = ['【旺商聊跳转协议探测】',
+    '时间：' + new Date().toLocaleString('zh-CN'),
+    '目标 UID：' + document.getElementById('uid').value.trim(),
+    'App 版本：3.7.3',
+    '系统：' + (/iPhone|iPad/i.test(navigator.userAgent) ? 'iOS' : /Android/i.test(navigator.userAgent) ? 'Android' : '其它'),
+    ''];
+  SCHEMES.forEach(function(s){
+    var r = RESULT[s.id];
+    lines.push((r === 'ok' ? '[成功] ' : r === 'no' ? '[失败] ' : '[未测] ') + build(s));
+  });
+  var ok = SCHEMES.filter(function(s){ return RESULT[s.id] === 'ok'; });
+  lines.push('');
+  lines.push(ok.length ? ('可用写法：' + ok.map(function(s){ return 'wangwang://' + s.path; }).join('、'))
+                       : '可用写法：暂无');
+  copyText(lines.join('\n'), '结果已复制');
+}
+
+function copyText(txt, tip){
+  function fb(){
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    toast(ok ? tip : '复制失败，请长按选中');
+  }
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(function(){ toast(tip); }, fb);
+  } else fb();
+}
+
+var tt;
+function toast(m){
+  var el = document.getElementById('toast');
+  el.textContent = m; el.classList.add('on');
+  if (tt) clearTimeout(tt);
+  tt = setTimeout(function(){ el.classList.remove('on'); }, 1900);
+}
+
+function toggleTheme(){
+  var h = document.documentElement;
+  h.setAttribute('data-theme', h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+}
+
+render();
+</script>
+</body>
+</html>
